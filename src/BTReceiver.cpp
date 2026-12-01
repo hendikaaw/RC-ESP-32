@@ -1,10 +1,11 @@
 #include "BTReceiver.h"
 
-#include <BLEAdvertising.h>
-#include <BLECharacteristic.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEService.h>
+#include <BLECharacteristic.h>
+#include <BLEAdvertising.h>
+#include <BLE2902.h>
 #include <cstring>
 
 class BTCommandCallbacks : public BLECharacteristicCallbacks {
@@ -12,10 +13,14 @@ public:
   explicit BTCommandCallbacks(BTReceiver& receiver) : _receiver(receiver) {}
 
   void onWrite(BLECharacteristic* characteristic) override {
-    const String value = characteristic->getValue();
-    _receiver.enqueuePacket(
-      reinterpret_cast<const uint8_t*>(value.c_str()), value.length()
-    );
+    // 'auto' kompatibel baik dengan std::string (ESP32 Core v2.x) maupun String (Core v3.x)
+    auto value = characteristic->getValue();
+    if (value.length() > 0) {
+      _receiver.enqueuePacket(
+        reinterpret_cast<const uint8_t*>(value.c_str()),
+        value.length()
+      );
+    }
   }
 
 private:
@@ -32,6 +37,7 @@ public:
 
   void onDisconnect(BLEServer*) override {
     _receiver.setConnected(false);
+    delay(50);
     BLEDevice::startAdvertising();
   }
 
@@ -55,20 +61,28 @@ bool BTReceiver::begin(const char* deviceName, unsigned long timeoutMs) {
 
   BLECharacteristic* commandCharacteristic = service->createCharacteristic(
     BT_COMMAND_UUID,
-    BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR
+    BLECharacteristic::PROPERTY_READ |
+    BLECharacteristic::PROPERTY_WRITE |
+    BLECharacteristic::PROPERTY_WRITE_NR
   );
   if (commandCharacteristic == nullptr) return false;
+
+  commandCharacteristic->addDescriptor(new BLE2902());
   commandCharacteristic->setCallbacks(new BTCommandCallbacks(*this));
   service->start();
 
   BLEAdvertising* advertising = BLEDevice::getAdvertising();
   advertising->addServiceUUID(BT_SERVICE_UUID);
   advertising->setScanResponse(true);
-  advertising->start();
+  advertising->setMinPreferred(0x06);
+  BLEDevice::startAdvertising();
   return true;
 }
 
 void BTReceiver::update() {
+  if (_connected && !_cmd.isConnected) {
+    _lastPacketTime = millis();
+  }
   _cmd.isConnected = _connected;
 
   if (_rxQueue == nullptr || !_cmd.isConnected) {

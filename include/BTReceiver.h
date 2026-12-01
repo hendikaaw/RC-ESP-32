@@ -10,11 +10,11 @@ class BTCommandCallbacks;
 class BTServerCallbacks;
 
 struct RobotCommand {
-  int16_t leftSpeed;    // -255 .. +255
-  int16_t rightSpeed;   // -255 .. +255
-  int16_t clawSpeed;    // -100 .. +100; 0 stops continuous servo
-  int16_t armSpeed;     // -100 .. +100; 0 stops continuous servo
-  bool    isConnected;
+  int16_t leftSpeed;
+  int16_t rightSpeed;
+  int16_t clawSpeed;
+  int16_t armSpeed;
+  bool isConnected;
 };
 
 class BTReceiver {
@@ -37,9 +37,9 @@ private:
 
   QueueHandle_t _rxQueue = nullptr;
   volatile bool _connected = false;
-  RobotCommand  _cmd = {0, 0, 0, 0, false};
+  RobotCommand _cmd = {0, 0, 0, 0, false};
   unsigned long _lastPacketTime = 0;
-  unsigned long _timeoutMs      = 500;
+  unsigned long _timeoutMs = 500;
 
   void enqueuePacket(const uint8_t* data, size_t len);
   void setConnected(bool connected);
