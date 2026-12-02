@@ -22,8 +22,8 @@ constexpr uint8_t LEFT_MOTOR_PIN1    = 32;  // IN3 (PWM)
 constexpr uint8_t LEFT_MOTOR_PIN2    = 33;  // IN4 (PWM)
 
 // 2 Servo Capit / Gripper (Gunakan catu daya 5V eksternal untuk kedua servo)
-constexpr uint8_t GRIPPER_CLAW_PIN   = 35;  // Servo 1: Pencapit (Buka / Tutup)
-constexpr uint8_t GRIPPER_ARM_PIN    = 34;  // Servo 2: Lengan Capit (Naik / Turun)
+constexpr uint8_t GRIPPER_CLAW_PIN   = 19;  // Servo 1: Pencapit (Buka / Tutup)
+constexpr uint8_t GRIPPER_ARM_PIN    = 21;  // Servo 2: Lengan Capit (Naik / Turun)
 
 // =============================================================
 //  KONFIGURASI SERVO CONTINUOUS ROTATION & BLUETOOTH LOW ENERGY (BLE)
